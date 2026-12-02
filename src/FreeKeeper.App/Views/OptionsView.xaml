@@ -1,0 +1,167 @@
+<UserControl x:Class="FreeKeeper.App.Views.OptionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+    <UserControl.Resources>
+        <!-- One theme card: name, mood note, four swatches, Light tag. Click to apply instantly. -->
+        <DataTemplate x:Key="ThemeCardTemplate">
+            <Button Command="{Binding DataContext.ApplyThemeCommand, ElementName=Root}" CommandParameter="{Binding Id}"
+                    Width="236" Margin="0,0,12,12" Cursor="Hand" Focusable="False">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Card" Background="{DynamicResource R.Card}" BorderBrush="{DynamicResource T.Border2}" BorderThickness="1"
+                                CornerRadius="{DynamicResource T.RadiusCard}" Padding="12,10">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource T.AccentHover}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource T.Accent}" />
+                                <Setter TargetName="Card" Property="BorderThickness" Value="2" />
+                                <Setter TargetName="Card" Property="Padding" Value="11,9" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+                <StackPanel>
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" CornerRadius="3" Padding="5,0" BorderThickness="1" VerticalAlignment="Center"
+                                BorderBrush="{DynamicResource T.Border2}" Background="{DynamicResource T.Well}"
+                                Visibility="{Binding Light, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="Light" FontSize="10.5" Foreground="{DynamicResource T.Dim}" />
+                        </Border>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource R.Heading}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding Note}" Foreground="{DynamicResource T.Dim}" TextWrapping="Wrap" Margin="0,3,0,8" Height="32" />
+                    <ItemsControl ItemsSource="{Binding Swatches}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="34" Height="16" Margin="0,0,6,0" CornerRadius="2" Background="{Binding}" BorderBrush="#66808080" BorderThickness="1" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="Wrap"><WrapPanel /></ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="22,16,22,18">
+            <TextBlock Text="{Binding Title}" Style="{DynamicResource PageTitle}" />
+            <TextBlock Text="{Binding Subtitle}" Style="{DynamicResource PageSubtitle}" />
+
+            <TextBlock Text="Appearance" Style="{DynamicResource SectionTitle}" Margin="0,18,0,10" FontSize="15" />
+            <TextBlock Text="Classic" Style="{DynamicResource SectionTitle}" />
+            <ItemsControl ItemsSource="{Binding ClassicThemes}" ItemTemplate="{StaticResource ThemeCardTemplate}" ItemsPanel="{StaticResource Wrap}" />
+            <TextBlock Text="Just for fun" Style="{DynamicResource SectionTitle}" Margin="0,8,0,6" />
+            <ItemsControl ItemsSource="{Binding FunThemes}" ItemTemplate="{StaticResource ThemeCardTemplate}" ItemsPanel="{StaticResource Wrap}" />
+
+            <TextBlock Text="Cleaning" Style="{DynamicResource SectionTitle}" Margin="0,14,0,8" FontSize="15" />
+            <CheckBox Content="Ask before deleting files when I press Run Cleaner" IsChecked="{Binding ConfirmBeforeCleaning}" />
+
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Scheduled clean -->
+                <Border Style="{DynamicResource Panel}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Scheduled clean" Style="{DynamicResource SectionTitle}" />
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource T.Dim}" Margin="0,0,0,8"
+                                   Text="Cleans whatever is ticked in the Cleaner, quietly, with no window and nothing left running in the tray. Programs that are open are skipped, never closed." />
+                        <WrapPanel>
+                            <ComboBox ItemsSource="{Binding Frequencies}" SelectedItem="{Binding Frequency}" Width="120" Margin="0,0,8,6" />
+                            <ComboBox ItemsSource="{Binding Days}" SelectedItem="{Binding Day}" Width="110" Margin="0,0,8,6"
+                                      Visibility="{Binding ShowDay, Converter={StaticResource BoolToVis}}" />
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding ShowMonthDay, Converter={StaticResource BoolToVis}}" Margin="0,0,8,6">
+                                <TextBlock Text="on day" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <ComboBox ItemsSource="{Binding MonthDays}" SelectedItem="{Binding MonthDay}" Width="56" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding ShowTime, Converter={StaticResource BoolToVis}}" Margin="0,0,8,6">
+                                <TextBlock Text="at" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <ComboBox ItemsSource="{Binding Times}" SelectedItem="{Binding Time}" Width="72" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <DockPanel Margin="0,4,0,0">
+                            <Button DockPanel.Dock="Right" Content="Run it now" Command="{Binding RunScheduleNowCommand}" Margin="6,0,0,0" />
+                            <Button DockPanel.Dock="Right" Content="Save" Command="{Binding SaveScheduleCommand}" MinWidth="70" />
+                            <TextBlock Text="{Binding ScheduleText}" Foreground="{DynamicResource T.Dim}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </DockPanel>
+                        <TextBlock Foreground="{DynamicResource T.Dim}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Text="Missed because the PC was off? It runs the next time you sign in. On battery it waits for the charger." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Cookie keep-list -->
+                <Border Grid.Column="2" Style="{DynamicResource Panel}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Cookies to keep" Style="{DynamicResource SectionTitle}" />
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource T.Dim}" Margin="0,0,0,8"
+                                   Text="When the Cleaner clears cookies, these sites (and their sub-domains) are left alone, so you stay signed in." />
+                        <DockPanel Margin="0,0,0,6">
+                            <Button DockPanel.Dock="Right" Content="Add" Command="{Binding AddDomainCommand}" Margin="6,0,0,0" MinWidth="56" IsDefault="False" />
+                            <TextBox Text="{Binding NewDomain, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" ToolTip="A site to stay signed in to, e.g. google.com">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding AddDomainCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+                        </DockPanel>
+                        <ListBox ItemsSource="{Binding CookieKeep}" SelectedItem="{Binding SelectedDomain}" Height="110">
+                            <ListBox.InputBindings>
+                                <KeyBinding Key="Delete" Command="{Binding RemoveDomainCommand}" />
+                            </ListBox.InputBindings>
+                        </ListBox>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Button Content="Pick from my browsers…" Command="{Binding PickDomainsCommand}" />
+                            <Button Content="Remove" Command="{Binding RemoveDomainCommand}" Margin="6,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Community rules -->
+            <Border Style="{DynamicResource Panel}" Margin="0,14,0,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Download latest…" Command="{Binding DownloadWinApp2Command}" Margin="0,0,6,0" />
+                        <Button Content="Import file…" Command="{Binding ImportWinApp2Command}" Margin="0,0,6,0" />
+                        <Button Content="Remove" Command="{Binding RemoveWinApp2Command}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Content="Use them" IsChecked="{Binding UseWinApp2}" VerticalAlignment="Center" Margin="10,0,14,0"
+                                      Visibility="{Binding WinApp2Installed, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Text="Community cleaning rules (winapp2.ini)" Style="{DynamicResource SectionTitle}" Margin="0" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding WinApp2Text}" Foreground="{DynamicResource T.Dim}" TextWrapping="Wrap" Margin="0,3,10,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- About -->
+            <TextBlock Text="About" Style="{DynamicResource SectionTitle}" Margin="0,18,0,8" FontSize="15" />
+            <Border Style="{DynamicResource Panel}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="wedgevault.com" Command="{Binding OpenSiteCommand}" Margin="0,0,6,0" />
+                        <Button Content="Source code" Command="{Binding OpenSourceCommand}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="{Binding AboutTitle}" Style="{DynamicResource SectionTitle}" Margin="0" />
+                        <TextBlock Foreground="{DynamicResource T.Dim}" TextWrapping="Wrap" Margin="0,3,10,0"
+                                   Text="Made by WedgeVault. Free and open source under the GNU GPL v3: no subscriptions, no ads, no nagging. Your PC, your rules." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

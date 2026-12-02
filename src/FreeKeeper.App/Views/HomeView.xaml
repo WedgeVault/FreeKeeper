@@ -1,0 +1,195 @@
+<UserControl x:Class="FreeKeeper.App.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theme="clr-namespace:FreeKeeper.App.Theme">
+    <UserControl.Resources>
+        <theme:BelowConverter x:Key="Below" />
+    </UserControl.Resources>
+    <Grid>
+    <!-- Empty-state pattern: only in the space below the cards, never behind text. -->
+    <Border Background="{DynamicResource R.ContentPattern}" IsHitTestVisible="False"
+            Margin="{Binding ActualHeight, ElementName=Body, Converter={StaticResource Below}}" />
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel x:Name="Body" Margin="22,16,22,18" VerticalAlignment="Top">
+            <TextBlock Text="{Binding Title}" Style="{DynamicResource PageTitle}" />
+            <TextBlock Text="{Binding Subtitle}" Style="{DynamicResource PageSubtitle}" />
+
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Drives, Windows 7 "Computer" style -->
+                <Border Style="{DynamicResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="Hard Disk Drives" Style="{DynamicResource SectionTitle}" />
+                        <ItemsControl ItemsSource="{Binding Drives}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,6,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Viewbox Width="34" Height="30" Margin="0,0,10,0" VerticalAlignment="Top">
+                                            <Canvas Width="34" Height="30">
+                                                <Rectangle Canvas.Top="8" Width="34" Height="16" RadiusX="2" RadiusY="2" Stroke="#FF6B7787" StrokeThickness="1">
+                                                    <Rectangle.Fill>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                            <GradientStop Color="#FFF4F6F8" Offset="0" />
+                                                            <GradientStop Color="#FFC9CFD7" Offset="0.5" />
+                                                            <GradientStop Color="#FFA9B1BC" Offset="1" />
+                                                        </LinearGradientBrush>
+                                                    </Rectangle.Fill>
+                                                </Rectangle>
+                                                <Rectangle Canvas.Left="4" Canvas.Top="18" Width="3" Height="3" Fill="#FF3BD13B" />
+                                                <Rectangle Canvas.Left="20" Canvas.Top="18" Width="10" Height="2" Fill="#FF7E8896" />
+                                            </Canvas>
+                                        </Viewbox>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Name}" Foreground="{DynamicResource R.Heading}" />
+                                            <ProgressBar Style="{DynamicResource DriveBar}" Value="{Binding UsedPercent, Mode=OneWay}" Margin="0,3,0,3" />
+                                            <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource T.Dim}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- System -->
+                <Border Grid.Column="2" Style="{DynamicResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="This PC" Style="{DynamicResource SectionTitle}" />
+                        <TextBlock Text="{Binding Os}" TextWrapping="Wrap" Margin="0,0,0,3" />
+                        <TextBlock Text="{Binding Cpu}" TextWrapping="Wrap" Margin="0,0,0,3" />
+                        <TextBlock Text="{Binding Ram}" Margin="0,0,0,3" />
+                        <TextBlock Text="{Binding Gpu}" TextWrapping="Wrap" Margin="0,0,0,3" />
+                        <TextBlock Margin="0,6,0,0" Foreground="{DynamicResource T.Dim}">
+                            <Run Text="Up for" /> <Run Text="{Binding Uptime, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Health: drive SMART status, live CPU/RAM, updates -->
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{DynamicResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="Drive health" Style="{DynamicResource SectionTitle}" />
+                        <ItemsControl ItemsSource="{Binding DiskHealth}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,2,0,4">
+                                        <Border x:Name="Pill" DockPanel.Dock="Right" CornerRadius="3" Padding="7,1" BorderThickness="1" VerticalAlignment="Top"
+                                                BorderBrush="{DynamicResource T.Border2}" Background="{DynamicResource T.Well}" Margin="8,0,0,0">
+                                            <TextBlock x:Name="PillText" Text="{Binding Health}" FontWeight="SemiBold" Foreground="{DynamicResource R.Heading}" />
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" Foreground="{DynamicResource R.Heading}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource T.Dim}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsBad}" Value="True">
+                                            <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource T.DangerText}" />
+                                            <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource T.Danger}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsGood}" Value="True">
+                                            <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource R.Link}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding HealthNote}" Foreground="{DynamicResource T.Dim}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{DynamicResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="Right now" Style="{DynamicResource SectionTitle}" />
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding CpuText}" Foreground="{DynamicResource T.Dim}" />
+                            <TextBlock Text="Processor" />
+                        </DockPanel>
+                        <ProgressBar Style="{DynamicResource DriveBar}" Value="{Binding CpuPercent, Mode=OneWay}" Margin="0,3,0,8" />
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding RamText}" Foreground="{DynamicResource T.Dim}" />
+                            <TextBlock Text="Memory" />
+                        </DockPanel>
+                        <ProgressBar Style="{DynamicResource DriveBar}" Value="{Binding RamPercent, Mode=OneWay}" Margin="0,3,0,8" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Check" Command="{Binding GoUpdatesCommand}" Style="{DynamicResource LinkButton}" />
+                            <TextBlock TextTrimming="CharacterEllipsis"><Run Text="Updates:" /> <Run Text="{Binding UpdatesText, Mode=OneWay}" Foreground="{DynamicResource T.Dim}" /></TextBlock>
+                        </DockPanel>
+                        <DockPanel Margin="0,4,0,0">
+                            <Button DockPanel.Dock="Right" Content="Review" Command="{Binding GoPrivacyCommand}" Style="{DynamicResource LinkButton}" />
+                            <TextBlock Text="Privacy switches and ad blocking" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <DockPanel Margin="0,4,0,0">
+                            <Button DockPanel.Dock="Right" Content="Swat it" Command="{Binding GoSwatterCommand}" Style="{DynamicResource LinkButton}" />
+                            <TextBlock Text="Edge, Copilot, updaters and other pushy extras" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{DynamicResource Panel}">
+                    <DockPanel>
+                        <Image Source="{x:Static theme:Icons.Cleaner}" Width="40" Height="40" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,12,0" />
+                        <StackPanel>
+                            <TextBlock Text="Junk files" Style="{DynamicResource SectionTitle}" Margin="0" />
+                            <TextBlock Text="{Binding JunkEstimate}" FontWeight="SemiBold" Foreground="{DynamicResource R.Heading}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding LastClean}" Foreground="{DynamicResource T.Dim}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            <TextBlock Foreground="{DynamicResource T.Dim}" TextWrapping="Wrap" Margin="0,2,0,0"><Run Text="{Binding ScheduleText, Mode=OneWay}" /> · <Hyperlink Command="{Binding GoOptionsCommand}" Foreground="{DynamicResource R.Link}">Schedule</Hyperlink></TextBlock>
+                            <TextBlock Foreground="{DynamicResource T.Dim}" Margin="0,2,0,8">
+                                <Run Text="Freed in total:" /> <Run Text="{Binding TotalCleaned, Mode=OneWay}" />
+                            </TextBlock>
+                            <Button Content="Analyze now" Command="{Binding AnalyzeCommand}" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{DynamicResource Panel}">
+                    <DockPanel>
+                        <Image Source="{x:Static theme:Icons.Programs}" Width="40" Height="40" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,12,0" />
+                        <StackPanel>
+                            <TextBlock Text="Programs" Style="{DynamicResource SectionTitle}" Margin="0" />
+                            <TextBlock Text="{Binding InstalledCount}" Foreground="{DynamicResource T.Dim}" Margin="0,2,0,8" />
+                            <Button Content="Manage" Command="{Binding GoProgramsCommand}" HorizontalAlignment="Left" Margin="0,16,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Column="4" Style="{DynamicResource Panel}">
+                    <DockPanel>
+                        <Image Source="{x:Static theme:Icons.Startup}" Width="40" Height="40" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,12,0" />
+                        <StackPanel>
+                            <TextBlock Text="Startup" Style="{DynamicResource SectionTitle}" Margin="0" />
+                            <TextBlock Text="{Binding StartupCount}" Foreground="{DynamicResource T.Dim}" Margin="0,2,0,8" />
+                            <Button Content="Review" Command="{Binding GoStartupCommand}" HorizontalAlignment="Left" Margin="0,16,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+    </Grid>
+</UserControl>

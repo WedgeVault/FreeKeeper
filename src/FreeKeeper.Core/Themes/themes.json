@@ -1,0 +1,279 @@
+// FreeKeeper themes — the ONE place themes live. ThemeManager turns this into WPF resources at runtime,
+// and tools/ThemeCheck enforces the contrast rules (build.ps1 fails if a theme misses one).
+// Themes change the look only; layout never moves.
+//
+// Role value syntax:  #RRGGBB / #AARRGGBB · v:/h:/d: gradient ("v:#a 0,#b 0.5,#c 1", offsets optional)
+//   pattern:name:#c1,#c2 · glow:#c,blur[,opacity] · shadow:#c,blur,depth[,opacity] · offset:#c,depth · t:l,t,r,b · none
+[
+  {
+    "id": "aero", "name": "Windows 7 Aero", "note": "FreeKeeper's own: Sky-blue glass, glossy orbs, Explorer highlights.",
+    "group": "classic", "light": true, "aeroControls": true, "font": "Segoe UI", "fontSize": 12, "radius": 3, "cardRadius": 4, "frameInset": 7,
+    "colors": {
+      "bg": "#FFFFFF", "panel": "#F8FBFE", "panel2": "#F3F7FC", "hover": "#EBF3FD", "line": "#D5E1F0", "border2": "#B7C6D9",
+      "text": "#1A1A1A", "dim": "#5A6B80", "accent": "#1F6FC5", "accent2": "#164F8E", "accentSoft": "#CCE4F7", "accentHover": "#3C8EE6",
+      "onAccent": "#FFFFFF", "led": "#1E395B", "well": "#FFFFFF", "menu": "#F5F7FA", "track": "#E6E6E6", "track2": "#D0D0D0",
+      "danger": "#C42B1C", "dangerText": "#B00020", "yellow": "#E8A600", "scroll": "#C8D4E3", "scrollH": "#A9BAD0"
+    },
+    "roles": {
+      "frame": "v:#FFC2D7F0 0,#FFA9C4E8 0.08,#FF9CB9DF 0.5,#FFA6C1E3 1", "frameInactive": "v:#FFE1EAF5,#FFD3DFEE",
+      "frameBorder": "#FF3E5A80", "frameText": "#FF1A1A1A", "frameOverlay": "pattern:streaks", "frameTitleEffect": "glow:#FFFFFF,12",
+      "clientBorder": "#FF7E97B6",
+      "header": "v:#FFFFFFFF 0,#FFF3F7FC 0.55,#FFE1EBF8 1", "headerBorder": "#FFB6CBE5",
+      "sidebar": "v:#FFF7FAFD,#FFE4ECF7", "sidebarBorder": "#FFC3D3E8",
+      "status": "v:#FFF6F9FD,#FFE5ECF5", "statusBorder": "#FFA0AFC3", "statusText": "#FF1E395B",
+      "commandBar": "v:#FFF9FCFF 0,#FFEEF3FA 0.5,#FFDDE7F4 0.5,#FFE6EEF8 1", "commandBarBorder": "#FFA9BFD6",
+      "commandHover": "v:#FFFBFDFF 0,#FFE8F2FD 0.5,#FFD3E6FB 0.5,#FFE3EFFC 1", "commandHoverBorder": "#FF8DB2E3",
+      "content": "v:#FFFFFFFF 0,#FFFFFFFF 0.7,#FFF4F8FC 1",
+      "card": "#FFF8FBFE", "cardBorder": "#FFD5E1F0",
+      "heading": "#FF1E395B", "brand": "#FF1E395B", "link": "#FF0066CC",
+      "selectFill": "v:#FFDCEBFC,#FFC1DBFC", "selectStroke": "#FF7DA2CE", "selectInner": "#99FFFFFF", "selectText": "#FF1A1A1A",
+      "inactiveSelectFill": "v:#FFF8F8F8,#FFE5E5E5", "inactiveSelectStroke": "#FFDADADA",
+      "hoverFill": "v:#FFFAFBFD,#FFEBF3FD", "hoverStroke": "#FFB8D6FB", "hoverInner": "#80FFFFFF",
+      "drive": "v:#FF7CC5F5 0,#FF3A9AE3 0.45,#FF1F7AD0 0.5,#FF2E8CDA 1", "driveLow": "v:#FFF59A8F 0,#FFE24B3B 0.45,#FFC72A1C 0.5,#FFD8392A 1",
+      "driveTrack": "v:#FFE9E9E9,#FFF6F6F6", "driveBorder": "#FFAFAFAF",
+      "cap": "v:#C8F2F7FD 0,#99CBDCF1 0.45,#99A8C2E3 0.5,#B3C2D8F1 1", "capHover": "v:#FFE9F5FF 0,#FFA9D6FB 0.45,#FF6DB8F3 0.5,#FF9DE0FF 1",
+      "capBorder": "#B3384F6E", "capInner": "#66FFFFFF",
+      "close": "v:#FFEAB1A6 0,#FFD9826F 0.45,#FFC44A33 0.5,#FFD7754E 1", "closeHover": "v:#FFF6C6BC 0,#FFF0937D 0.45,#FFE0472A 0.5,#FFF89C6F 1",
+      "closeBorder": "#CC6E2618", "capGlyph": "#FFFFFFFF", "closeGlyph": "#FFFFFFFF", "closeHoverGlyph": "#FFFFFFFF", "glyphEffect": "glow:#102040,2,0.9",
+      "dialogFooter": "#FFF0F0F0", "dialogFooterBorder": "#FFDFDFDF",
+      "searchBorder": "#FFABBAD0"
+    }
+  },
+  {
+    "id": "retroplayer", "name": "Retro Player", "note": "Beveled retro charcoal with green LED readouts.",
+    "group": "classic", "font": "Tahoma", "fontSize": 12, "ledFont": "Lucida Console", "radius": 2, "button": "bevel",
+    "colors": {
+      "bg": "#202020", "panel": "#2E2E2E", "panel2": "#383838", "hover": "#434343", "line": "#191919", "border2": "#555555",
+      "text": "#DADADA", "dim": "#9B9B9B", "accent": "#F0891E", "accent2": "#C46D12", "accentSoft": "#26F0891E", "accentHover": "#FF9A33",
+      "onAccent": "#1A0E02", "led": "#44F06A", "well": "#161616", "menu": "#2C2C2C", "track": "#121212", "track2": "#333333",
+      "danger": "#C0392B", "dangerText": "#FF7A7A", "yellow": "#FFD23F", "scroll": "#404040", "scrollH": "#4A4A4A"
+    },
+    "roles": {
+      "header": "v:#363636,#2A2A2A", "headerBorder": "#191919", "sidebar": "#2A2A2A",
+      "status": "#0A0D0A", "statusBorder": "#4B4B4B", "statusText": "#44F06A",
+      "commandBar": "v:#353535,#2B2B2B", "bevelLight": "#555555", "bevelDark": "#1A1A1A", "bevelInner": "#474747", "bevelInnerDark": "#262626",
+      "primary": "v:#F59A3A,#D9761A", "brand": "#F0891E", "selectFill": "#40F0891E", "selectStroke": "#F0891E"
+    }
+  },
+  {
+    "id": "cone", "name": "Traffic Cone", "note": "Flat gray with traffic-cone orange.",
+    "group": "classic", "font": "Segoe UI", "fontSize": 13, "radius": 3,
+    "colors": {
+      "bg": "#1C1C1C", "panel": "#262626", "panel2": "#333333", "hover": "#3D3D3D", "line": "#111111", "border2": "#4A4A4A",
+      "text": "#E6E6E6", "dim": "#A3A3A3", "accent": "#FF8800", "accent2": "#CC6A00", "accentSoft": "#29FF8800", "accentHover": "#FF9D2E",
+      "onAccent": "#1D0E00", "led": "#E6E6E6", "well": "#141414", "menu": "#2B2B2B", "track": "#0C0C0C", "track2": "#3A3A3A",
+      "danger": "#E04040", "dangerText": "#FF7A7A", "yellow": "#FFD23F", "scroll": "#4A4A4A", "scrollH": "#5C5C5C"
+    },
+    "roles": {
+      "header": "v:#2E2E2E,#232323", "status": "v:#2E2E2E,#232323", "commandBar": "v:#2E2E2E,#232323",
+      "progress": "v:#FFA53D,#FF8800", "drive": "h:#3FBF3F 0,#D8D83A 0.65,#E04040 1", "brand": "#FF8800"
+    }
+  },
+  {
+    "id": "win98", "name": "Windows 98", "note": "Silver bevels and navy title bars.",
+    "group": "classic", "light": true, "font": "Microsoft Sans Serif, Tahoma", "fontSize": 12, "radius": 0, "button": "bevel",
+    "colors": {
+      "bg": "#C0C0C0", "panel": "#C0C0C0", "panel2": "#C0C0C0", "hover": "#D4D0C8", "line": "#808080", "border2": "#808080",
+      "text": "#000000", "dim": "#3A3A3A", "accent": "#000080", "accent2": "#00005A", "accentSoft": "#24000080", "accentHover": "#1010A8",
+      "onAccent": "#FFFFFF", "led": "#000000", "well": "#FFFFFF", "menu": "#C0C0C0", "track": "#FFFFFF", "track2": "#A0A0A0",
+      "danger": "#C00000", "dangerText": "#A00000", "yellow": "#FFD800", "scroll": "#C0C0C0", "scrollH": "#D4D0C8"
+    },
+    "roles": {
+      "frame": "h:#000080,#1084D0", "frameInactive": "h:#808080,#B5B5B5", "frameBorder": "#404040", "frameText": "#FFFFFF",
+      "frameTitleWeight": "bold", "clientBorder": "#808080",
+      "cap": "#C0C0C0", "capHover": "#D4D0C8", "capBorder": "#404040", "capInner": "#FFFFFF", "close": "#C0C0C0", "closeHover": "#D4D0C8",
+      "closeBorder": "#404040", "capGlyph": "#000000", "closeGlyph": "#000000", "closeHoverGlyph": "#000000",
+      "bevelLight": "#FFFFFF", "bevelDark": "#404040", "bevelInner": "#DFDFDF", "bevelInnerDark": "#808080",
+      "header": "#C0C0C0", "headerBorder": "#808080", "status": "#C0C0C0", "statusBorder": "#808080",
+      "selectFill": "#000080", "selectStroke": "#000080", "selectText": "#FFFFFF", "hoverFill": "#D4D0C8", "hoverStroke": "#D4D0C8",
+      "menuHighlight": "#000080", "menuHighlightText": "#FFFFFF", "primary": "#C0C0C0", "primaryText": "#000000", "primaryBorder": "#000000",
+      "progress": "pattern:segments:#000080", "progressTrack": "#FFFFFF", "drive": "pattern:segments:#000080", "driveLow": "pattern:segments:#C00000",
+      "scrollTrack": "pattern:checker:#C0C0C0,#FFFFFF", "tooltip": "#FFFFE1", "tooltipText": "#000000", "tooltipBorder": "#000000",
+      "heading": "#000000", "brand": "#000080", "card": "#C0C0C0", "cardBorder": "#808080", "link": "#0000EE",
+      "dialogFooter": "#C0C0C0", "dialogFooterBorder": "#808080"
+    }
+  },
+  {
+    "id": "win11", "name": "Windows 11", "note": "Rounded, airy and Windows blue.",
+    "group": "classic", "light": true, "font": "Segoe UI Variable Text, Segoe UI", "fontSize": 13, "radius": 4, "cardRadius": 8, "frameInset": 1,
+    "colors": {
+      "bg": "#F3F3F3", "panel": "#FBFBFB", "panel2": "#FFFFFF", "hover": "#F0F0F0", "line": "#E5E5E5", "border2": "#D1D1D1",
+      "text": "#1B1B1B", "dim": "#5D5D5D", "accent": "#005FB8", "accent2": "#003E92", "accentSoft": "#1A005FB8", "accentHover": "#1975C5",
+      "onAccent": "#FFFFFF", "led": "#1B1B1B", "well": "#FFFFFF", "menu": "#F9F9F9", "track": "#C4C4C4", "track2": "#E0E0E0",
+      "danger": "#C42B1C", "dangerText": "#C42B1C", "yellow": "#E8A600", "scroll": "#C2C2C2", "scrollH": "#9E9E9E"
+    },
+    "roles": {
+      "frame": "#F3F3F3", "frameInactive": "#F9F9F9", "frameBorder": "#D1D1D1", "frameText": "#1B1B1B", "clientBorder": "#E5E5E5",
+      "header": "#FBFBFB", "sidebar": "#F3F3F3", "status": "#F3F3F3", "commandBar": "#FBFBFB",
+      "cardEffect": "shadow:#000000,24,4,0.12", "buttonBorder": "#E0E0E0"
+    }
+  },
+  {
+    "id": "win11dark", "name": "Windows 11 dark", "note": "The same rounded shapes, lights off.",
+    "group": "classic", "font": "Segoe UI Variable Text, Segoe UI", "fontSize": 13, "radius": 4, "cardRadius": 8, "frameInset": 1,
+    "colors": {
+      "bg": "#202020", "panel": "#2B2B2B", "panel2": "#373737", "hover": "#3D3D3D", "line": "#1D1D1D", "border2": "#454545",
+      "text": "#FFFFFF", "dim": "#A8A8A8", "accent": "#60CDFF", "accent2": "#3AA0D8", "accentSoft": "#2460CDFF", "accentHover": "#83D8FF",
+      "onAccent": "#00253A", "led": "#FFFFFF", "well": "#1F1F1F", "menu": "#2C2C2C", "track": "#4A4A4A", "track2": "#5C5C5C",
+      "danger": "#FF99A4", "dangerText": "#FF99A4", "yellow": "#FCE100", "scroll": "#5A5A5A", "scrollH": "#787878"
+    },
+    "roles": {
+      "frame": "#202020", "frameInactive": "#2B2B2B", "frameBorder": "#3A3A3A", "frameText": "#FFFFFF", "clientBorder": "#3A3A3A",
+      "sidebar": "#202020", "status": "#202020", "cardEffect": "shadow:#000000,24,4,0.45", "buttonBorder": "#3A3A3A"
+    }
+  },
+  {
+    "id": "minty", "name": "Minty Dark", "note": "Dark, quiet, flat and minty.",
+    "group": "classic", "font": "Ubuntu, Noto Sans, Segoe UI", "fontSize": 13, "radius": 4,
+    "colors": {
+      "bg": "#2E2E2E", "panel": "#353535", "panel2": "#424242", "hover": "#4A4A4A", "line": "#262626", "border2": "#505050",
+      "text": "#DADADA", "dim": "#A0A0A0", "accent": "#92B372", "accent2": "#6F9152", "accentSoft": "#2E92B372", "accentHover": "#A6C48A",
+      "onAccent": "#142008", "led": "#DADADA", "well": "#262626", "menu": "#383838", "track": "#262626", "track2": "#555555",
+      "danger": "#D9534F", "dangerText": "#F08A87", "yellow": "#E8C547", "scroll": "#555555", "scrollH": "#6A6A6A"
+    },
+    "roles": { "header": "#2B2B2B", "sidebar": "#2B2B2B", "brand": "#92B372", "buttonBorder": "#2A2A2A" }
+  },
+  {
+    "id": "darker", "name": "Darker Than Dark", "note": "Near-black and dim, for late nights.",
+    "group": "classic", "font": "Segoe UI", "fontSize": 12, "radius": 6,
+    "colors": {
+      "bg": "#030303", "panel": "#070707", "panel2": "#0E0E0E", "hover": "#161616", "line": "#121212", "border2": "#1F1F1F",
+      "text": "#8E8E8E", "dim": "#666666", "accent": "#A04040", "accent2": "#7A2E2E", "accentSoft": "#29A04040", "accentHover": "#B24A4A",
+      "onAccent": "#EAD4D4", "led": "#8E8E8E", "well": "#000000", "menu": "#0A0A0A", "track": "#141414", "track2": "#262626",
+      "danger": "#8A2424", "dangerText": "#B65A5A", "yellow": "#8F7A2A", "scroll": "#1C1C1C", "scrollH": "#2C2C2C"
+    },
+    "roles": { "cardBorder": "#151515", "frameBorder": "#151515", "clientBorder": "#151515" }
+  },
+
+  {
+    "id": "powerup", "name": "Power-Up Gold", "note": "Gi orange and deep blue, with a golden power-up glow.",
+    "group": "fun", "font": "Trebuchet MS", "fontSize": 13, "radius": 8,
+    "colors": {
+      "bg": "#0C1633", "panel": "#13214A", "panel2": "#1D3170", "hover": "#27408F", "line": "#0A1330", "border2": "#2F4AA0",
+      "text": "#FFF3D6", "dim": "#B8C2E8", "accent": "#FF8A1C", "accent2": "#D96A00", "accentSoft": "#33FF8A1C", "accentHover": "#FFA640",
+      "onAccent": "#2A1000", "led": "#86FF83", "well": "#08102A", "menu": "#102056", "track": "#08102A", "track2": "#2A3D80",
+      "danger": "#FF4747", "dangerText": "#FF8080", "yellow": "#FFD400", "scroll": "#2F4AA0", "scrollH": "#4563C4"
+    },
+    "roles": {
+      "header": "h:#13214A 0,#1D3A8A 0.55,#13214A 1", "hoverGlow": "glow:#FFAA00,12,0.75",
+      "primary": "v:#FFB347,#FF7A00", "progress": "h:#FF7A00,#FFD400", "progressEffect": "glow:#FFBE00,10,0.8",
+      "brand": "h:#FFD400,#FF7A00", "brandWeight": "bold", "heading": "#FFD400", "headingEffect": "glow:#FF8C00,14,0.6",
+      "ledEffect": "glow:#86FF83,6,0.6", "selectStroke": "#FFD400", "selectGlow": "glow:#FFC800,12,0.6", "statusText": "#86FF83"
+    }
+  },
+  {
+    "id": "nineties", "name": "'90s Jazz Cup", "note": "Teal, purple and paint-stroke squiggles.",
+    "group": "fun", "font": "Trebuchet MS", "fontSize": 13, "radius": 10,
+    "colors": {
+      "bg": "#1B0F33", "panel": "#241445", "panel2": "#33205E", "hover": "#432A7A", "line": "#120A24", "border2": "#4B3290",
+      "text": "#FDF6FF", "dim": "#C8B8EC", "accent": "#1EC8B4", "accent2": "#13998A", "accentSoft": "#2E1EC8B4", "accentHover": "#3FE0CC",
+      "onAccent": "#04201C", "led": "#FFD23F", "well": "#140B29", "menu": "#2A1752", "track": "#140B29", "track2": "#4B3290",
+      "danger": "#FF4F7B", "dangerText": "#FF86A6", "yellow": "#FFD23F", "scroll": "#4B3290", "scrollH": "#6040B0"
+    },
+    "roles": {
+      "header": "h:#241445,#2D1757", "headerStrip": "pattern:squiggle", "contentPattern": "pattern:confetti",
+      "progress": "h:#1EC8B4 0,#B86BFF 0.6,#FF4FA3 1", "primary": "d:#1EC8B4,#3FE0CC", "primaryEffect": "offset:#FF4FA3,3",
+      "brand": "#1EC8B4", "brandStyle": "italic", "brandWeight": "bold", "brandEffect": "offset:#5A1E48,1.5",
+      "heading": "#1EC8B4", "headingEffect": "offset:#FF4FA3,2", "selectStroke": "#FFD23F"
+    }
+  },
+  {
+    "id": "engine", "name": "Engine Blue", "note": "Engine blue with red trim and number-one yellow.",
+    "group": "fun", "font": "Gill Sans MT, Trebuchet MS", "fontSize": 13, "radius": 12,
+    "colors": {
+      "bg": "#123A74", "panel": "#1A52A0", "panel2": "#2463B8", "hover": "#3A7FD8", "line": "#0C2A57", "border2": "#D22630",
+      "text": "#FFFFFF", "dim": "#DCE7F8", "accent": "#FFD200", "accent2": "#D9B000", "accentSoft": "#33FFD200", "accentHover": "#FFE04D",
+      "onAccent": "#1D1700", "led": "#FFD200", "well": "#0C2A57", "menu": "#174F99", "track": "#0C2A57", "track2": "#3A7FD8",
+      "danger": "#FF4D4D", "dangerText": "#FFB8B8", "yellow": "#FFD200", "scroll": "#3A7FD8", "scrollH": "#5A95E0"
+    },
+    "roles": {
+      "headerBorder": "#D22630", "headerBorderThickness": "t:0,0,0,5", "statusBorder": "#D22630", "statusBorderThickness": "t:0,4,0,0",
+      "cardBorder": "#D22630", "cardBorderThickness": "t:3,3,3,3", "brand": "#FFD200", "brandEffect": "offset:#D22630,2",
+      "heading": "#FFD200", "progress": "#FFD200", "progressTrack": "pattern:ties:#4A3422,#2C1E12", "primaryBorder": "#D22630",
+      "selectStroke": "#FFD200", "buttonBorder": "#0C2A57"
+    }
+  },
+  {
+    "id": "undersea", "name": "Under the Sea", "note": "Bubbles, sea-blue and sponge yellow.",
+    "group": "fun", "font": "Trebuchet MS", "fontSize": 13, "radius": 14,
+    "colors": {
+      "bg": "#0A4560", "panel": "#0E6789", "panel2": "#0F7499", "hover": "#1A9CC6", "line": "#06344A", "border2": "#F5D742",
+      "text": "#FFFBE6", "dim": "#D6EFF7", "accent": "#FFE14D", "accent2": "#E0BE1A", "accentSoft": "#33FFE14D", "accentHover": "#FFF07A",
+      "onAccent": "#3A2C00", "led": "#FFE14D", "well": "#06344A", "menu": "#0C5A78", "track": "#06344A", "track2": "#2BB3DD",
+      "danger": "#FF6B6B", "dangerText": "#FFC4C4", "yellow": "#FFE14D", "scroll": "#1A9CC6", "scrollH": "#2BB3DD"
+    },
+    "roles": {
+      "headerPattern": "pattern:bubbles:#BFEFFF", "contentPattern": "pattern:bubbles:#BFEFFF", "primary": "pattern:sponge:#FFE14D,#E0BE1A",
+      "progress": "h:#FFE14D,#F497B6", "brand": "#FFE14D", "brandEffect": "offset:#B8860B,2", "heading": "#FFE14D",
+      "selectStroke": "#F497B6", "buttonBorder": "#06344A"
+    }
+  },
+  {
+    "id": "latetaco", "name": "Late-Night Taco", "note": "Midnight purple and hot-sauce pink.",
+    "group": "fun", "font": "Segoe UI", "headingFont": "Arial Black", "fontSize": 13, "radius": 6,
+    "colors": {
+      "bg": "#22093A", "panel": "#330D55", "panel2": "#47137A", "hover": "#5A1A96", "line": "#18062B", "border2": "#7B2CB8",
+      "text": "#FFFFFF", "dim": "#DAC6F0", "accent": "#FF2E93", "accent2": "#D4146F", "accentSoft": "#2EFF2E93", "accentHover": "#FF5AA9",
+      "onAccent": "#2B0016", "led": "#FFC60B", "well": "#18062B", "menu": "#2B0A49", "track": "#18062B", "track2": "#5A1A96",
+      "danger": "#FF4D6D", "dangerText": "#FFB3C2", "yellow": "#FFC60B", "scroll": "#5A1A96", "scrollH": "#7B2CB8"
+    },
+    "roles": {
+      "header": "h:#330D55 0,#5A1A96 0.6,#330D55 1", "primary": "d:#FF2E93,#FF7A3D", "progress": "h:#FF2E93 0,#FF7A3D 0.6,#FFC60B 1",
+      "brand": "#FFC60B", "tooltip": "#FFC60B", "tooltipText": "#2B0016", "tooltipBorder": "#FFC60B", "selectStroke": "#FFC60B", "statusText": "#FFC60B"
+    }
+  },
+  {
+    "id": "papertown", "name": "Paper Town", "note": "Snowy sky, flat construction-paper cut-outs.",
+    "group": "fun", "light": true, "font": "Arial Rounded MT Bold, Verdana", "fontSize": 12, "radius": 4, "button": "outline",
+    "colors": {
+      "bg": "#EEF3F6", "panel": "#8CCBE8", "panel2": "#FFFFFF", "hover": "#D8EEF8", "line": "#1D1D1D", "border2": "#1D1D1D",
+      "text": "#141414", "dim": "#26394A", "accent": "#C4321A", "accent2": "#A12714", "accentSoft": "#26C4321A", "accentHover": "#D9442A",
+      "onAccent": "#FFFFFF", "led": "#141414", "well": "#FFFFFF", "menu": "#FFFFFF", "track": "#FFFFFF", "track2": "#B8D7E6",
+      "danger": "#D6281B", "dangerText": "#B81D12", "yellow": "#F2C500", "scroll": "#8CCBE8", "scrollH": "#6AB3D6"
+    },
+    "roles": {
+      "headerBorder": "#1D1D1D", "headerBorderThickness": "t:0,0,0,2", "statusBorder": "#1D1D1D", "statusBorderThickness": "t:0,2,0,0",
+      "card": "#FFFFFF", "cardBorder": "#1D1D1D", "cardBorderThickness": "t:2,2,2,2", "cardEffect": "offset:#1D1D1D,3",
+      "progress": "#C4321A", "progressBorder": "#1D1D1D", "brand": "#141414", "brandEffect": "offset:#FFFFFF,2",
+      "sidebar": "#8CCBE8", "commandBar": "#8CCBE8", "selectFill": "#FFFFFF", "selectStroke": "#1D1D1D", "button": "#FFFFFF"
+    }
+  },
+  {
+    "id": "tavern", "name": "Fantasy Tavern", "note": "Stone, parchment and gold trim.",
+    "group": "fun", "font": "Palatino Linotype, Book Antiqua, Georgia", "fontSize": 13, "radius": 4,
+    "colors": {
+      "bg": "#17110B", "panel": "#21180F", "panel2": "#2E2216", "hover": "#3D2D1C", "line": "#0D0905", "border2": "#8A6A2C",
+      "text": "#F3E3BF", "dim": "#C6B08A", "accent": "#E2B33C", "accent2": "#A87D1E", "accentSoft": "#2EE2B33C", "accentHover": "#F0C75A",
+      "onAccent": "#241703", "led": "#FFD66B", "well": "#0F0B07", "menu": "#1C140C", "track": "#140E08", "track2": "#3D2D1C",
+      "danger": "#C0281E", "dangerText": "#FF8A7A", "yellow": "#FFD66B", "scroll": "#5A4422", "scrollH": "#7A5C2E"
+    },
+    "roles": {
+      "button": "v:#5A1610,#3A0D09", "buttonText": "#FFD66B", "buttonBorder": "#C79A3A", "hoverGlow": "glow:#FFC850,8,0.6",
+      "primary": "v:#7A1F14,#4C110A", "primaryText": "#FFE08A", "primaryBorder": "#C79A3A",
+      "card": "v:#241A10,#17110B", "cardBorder": "#B48A3A", "cardBorderThickness": "t:2,2,2,2", "cardEffect": "shadow:#000000,30,8,0.7",
+      "header": "v:#2E2216,#1B140C", "status": "v:#2E2216,#1B140C", "commandBar": "v:#2E2216,#1B140C", "sidebar": "v:#2E2216,#1B140C",
+      "headerBorder": "#8A6A2C", "statusBorder": "#8A6A2C", "commandBarBorder": "#8A6A2C", "sidebarBorder": "#8A6A2C",
+      "progress": "v:#E0402E,#8A140B", "progressTrack": "#1A0503", "progressBorder": "#000000", "drive": "h:#1640A8,#3D7BFF",
+      "brand": "#FFD66B", "brandEffect": "glow:#FFBE3C,10,0.5", "heading": "#FFD66B", "selectStroke": "#FFD66B"
+    }
+  },
+  {
+    "id": "mech", "name": "Mech Cockpit", "note": "Green HUD, amber readouts, chamfered steel.",
+    "group": "fun", "font": "Bahnschrift, Segoe UI", "ledFont": "Consolas", "fontSize": 13, "radius": 0, "button": "chamfer",
+    "colors": {
+      "bg": "#0B100C", "panel": "#141B16", "panel2": "#1E2820", "hover": "#28362B", "line": "#060A07", "border2": "#3E5A3F",
+      "text": "#C8F7C5", "dim": "#86B884", "accent": "#4CFF6A", "accent2": "#2FBF48", "accentSoft": "#1F4CFF6A", "accentHover": "#7DFF92",
+      "onAccent": "#031A08", "led": "#FFB52E", "well": "#070B08", "menu": "#101712", "track": "#050806", "track2": "#284028",
+      "danger": "#FF4A2E", "dangerText": "#FF8A6A", "yellow": "#FFB52E", "scroll": "#2E4A30", "scrollH": "#3E6A40"
+    },
+    "roles": {
+      "header": "v:#18211A,#0F1511", "status": "v:#18211A,#0F1511", "commandBar": "v:#18211A,#0F1511", "sidebar": "v:#18211A,#0F1511",
+      "barPattern": "pattern:scanlines:#4CFF6A", "headerBorder": "#3E5A3F", "statusBorder": "#3E5A3F", "commandBarBorder": "#3E5A3F", "sidebarBorder": "#3E5A3F",
+      "button": "v:#1E2820,#141B16", "buttonBorder": "#3E5A3F", "primary": "#2FBF48", "primaryText": "#031A08",
+      "cardBorder": "#4CFF6A", "progress": "h:#4CFF6A 0,#FFD02E 0.7,#FF4A2E 1", "progressTrack": "h:#16351C 0,#3A3A10 0.7,#401410 1",
+      "drive": "h:#4CFF6A 0,#FFD02E 0.7,#FF4A2E 1", "statusText": "#FFB52E", "ledEffect": "glow:#FFB52E,6,0.5",
+      "brand": "#4CFF6A", "brandEffect": "glow:#4CFF6A,10,0.5", "heading": "#4CFF6A",
+      "selectStroke": "#4CFF6A", "selectGlow": "glow:#4CFF6A,12,0.45"
+    }
+  }
+]

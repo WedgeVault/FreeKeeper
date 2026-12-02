@@ -1,0 +1,56 @@
+<UserControl x:Class="FreeKeeper.App.Views.BlockerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="18,14,18,16">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock Text="{Binding Title}" Style="{DynamicResource PageTitle}" />
+            <TextBlock Text="{Binding Subtitle}" Style="{DynamicResource PageSubtitle}" />
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{DynamicResource Panel}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Blocked from running" Style="{DynamicResource SectionTitle}" />
+                    <TextBlock DockPanel.Dock="Top" Foreground="{DynamicResource T.Dim}" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="Windows won't start these. Matching is by file name, so every program called this is blocked." />
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="Add program…" Command="{Binding AddLaunchCommand}" />
+                        <Button Content="Unblock" Command="{Binding RemoveLaunchCommand}" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <ListBox ItemsSource="{Binding LaunchBlocks}" SelectedItem="{Binding SelectedLaunch}" DisplayMemberPath="Display" />
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="2" Style="{DynamicResource Panel}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Blocked from the internet" Style="{DynamicResource SectionTitle}" />
+                    <TextBlock DockPanel.Dock="Top" Foreground="{DynamicResource T.Dim}" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="Windows Firewall stops these connecting in or out. Handy for apps that phone home or auto-update." />
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <Button Content="Add program…" Command="{Binding AddNetCommand}" Margin="0,0,8,4" />
+                        <Button Content="Add a whole folder…" Command="{Binding AddNetFolderCommand}" Margin="0,0,8,4"
+                                ToolTip="Blocks every program in a folder, e.g. an app plus all its updaters" />
+                        <Button Content="Unblock" Command="{Binding RemoveNetCommand}" Margin="0,0,8,4" />
+                        <Button Content="Re-apply missing" Command="{Binding ReapplyCommand}" Margin="0,0,0,4" />
+                    </WrapPanel>
+                    <ListBox ItemsSource="{Binding NetBlocks}" SelectedItem="{Binding SelectedNet}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,6,0" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" Foreground="{DynamicResource T.DangerText}" Margin="8,0,0,0" />
+                                    <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Display}" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

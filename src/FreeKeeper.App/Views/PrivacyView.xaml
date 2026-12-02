@@ -1,0 +1,154 @@
+<UserControl x:Class="FreeKeeper.App.Views.PrivacyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:FreeKeeper.App.Services">
+    <UserControl.Resources>
+        <!-- A small rounded tag ("Admin", "Restart") -->
+        <Style x:Key="Tag" TargetType="Border">
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Padding" Value="5,0" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="BorderBrush" Value="{DynamicResource T.Border2}" />
+            <Setter Property="Background" Value="{DynamicResource T.Well}" />
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="18,14,18,8">
+            <TextBlock Text="{Binding Title}" Style="{DynamicResource PageTitle}" />
+            <TextBlock Text="{Binding Subtitle}" Style="{DynamicResource PageSubtitle}" />
+        </StackPanel>
+
+        <TabControl Margin="10,0,10,10" SelectedIndex="{Binding Tab}">
+            <!-- ================= Windows switches ================= -->
+            <TabItem Header="Windows privacy">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Style="{DynamicResource CommandBar}" Margin="0,4,0,0">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding TweakSummary}" Foreground="{DynamicResource T.Dim}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{DynamicResource CommandBarButton}" Content="Apply changes" Command="{Binding ApplyCommand}" FontWeight="SemiBold" />
+                                <Button Style="{DynamicResource CommandBarButton}" Content="Tick recommended" Command="{Binding RecommendedCommand}"
+                                        ToolTip="Switches on everything marked as recommended (nothing changes until you press Apply)" />
+                                <Button Style="{DynamicResource CommandBarButton}" Content="Untick all" Command="{Binding AllOffCommand}"
+                                        ToolTip="Puts every switch back to Windows' default when you press Apply" />
+                                <Button Style="{DynamicResource CommandBarButton}" Content="Undo unapplied" Command="{Binding UndoPendingCommand}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <ListBox ItemsSource="{Binding TweakView}" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                              VirtualizingPanel.IsVirtualizingWhenGrouping="True">
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{DynamicResource T.Line}" BorderThickness="0,0,0,1" Margin="0,10,0,4" Padding="4,0,0,3">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource R.Heading}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="6,5" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <TextBlock x:Name="State" DockPanel.Dock="Right" Text="{Binding StateText}" Width="96" TextAlignment="Right"
+                                               Foreground="{DynamicResource T.Dim}" VerticalAlignment="Top" Margin="8,1,4,0" />
+                                    <CheckBox IsChecked="{Binding Want}" VerticalAlignment="Top" Margin="2,2,8,0" />
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource R.Heading}" />
+                                            <Border Style="{StaticResource Tag}" Visibility="{Binding Recommended, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="Recommended" FontSize="10.5" Foreground="{DynamicResource T.Dim}" />
+                                            </Border>
+                                            <Border Style="{StaticResource Tag}" Visibility="{Binding NeedsAdmin, Converter={StaticResource BoolToVis}}"
+                                                    ToolTip="Changes it for everyone on this PC (needs administrator)">
+                                                <TextBlock Text="All users" FontSize="10.5" Foreground="{DynamicResource T.Dim}" />
+                                            </Border>
+                                            <Border Style="{StaticResource Tag}" Visibility="{Binding NeedsRestart, Converter={StaticResource BoolToVis}}"
+                                                    ToolTip="Shows up after File Explorer restarts or you sign out">
+                                                <TextBlock Text="After restart" FontSize="10.5" Foreground="{DynamicResource T.Dim}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding SettingsText}" FontFamily="Consolas" FontSize="11" Foreground="{DynamicResource T.Dim}"
+                                                   TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsPending}" Value="True">
+                                        <Setter TargetName="State" Property="Foreground" Value="{DynamicResource R.Link}" />
+                                        <Setter TargetName="State" Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </TabItem>
+
+            <!-- ================= Hosts file ================= -->
+            <TabItem Header="Hosts file">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Style="{DynamicResource Panel}" Margin="2,6,2,6">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="Add a blocklist…" Command="{Binding AddBlockListCommand}" Margin="0,0,6,0" />
+                                <Button Content="From a file…" Command="{Binding BlockListFileCommand}" Margin="0,0,6,0" />
+                                <Button Content="Remove blocklist" Command="{Binding RemoveBlockListCommand}" />
+                            </StackPanel>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Ad &amp; tracker blocking" Style="{DynamicResource SectionTitle}" Margin="0" />
+                                <TextBlock Text="{Binding BlockListText}" Foreground="{DynamicResource T.Dim}" TextWrapping="Wrap" Margin="0,2,10,0" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border DockPanel.Dock="Top" Style="{DynamicResource CommandBar}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding HostsSummary}" Foreground="{DynamicResource T.Dim}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{DynamicResource CommandBarButton}" Content="Save" Command="{Binding SaveHostsCommand}" FontWeight="SemiBold" />
+                                <Button Style="{DynamicResource CommandBarButton}" Content="Block a website…" Command="{Binding BlockSiteCommand}" />
+                                <Button Style="{DynamicResource CommandBarButton}" Content="Add entry…" Command="{Binding AddHostCommand}" />
+                                <Button Style="{DynamicResource CommandBarButton}" Content="Edit…" Command="{Binding EditHostCommand}" />
+                                <Button Style="{DynamicResource CommandBarButton}" Content="Delete" Command="{Binding DeleteHostCommand}" />
+                                <Button Style="{DynamicResource CommandBarButton}" Content="Reload" Command="{Binding ReloadHostsCommand}" />
+                                <Button Style="{DynamicResource CommandBarButton}" Content="Open in Notepad" Command="{Binding OpenNotepadCommand}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <TextBlock DockPanel.Dock="Bottom" Foreground="{DynamicResource T.Dim}" Margin="6,6,6,0" TextWrapping="Wrap">
+                        <Run Text="Untick an entry to switch it off without deleting it. Nothing changes until you press Save; the old file goes to History first. File:" />
+                        <Run Text="{Binding HostsPath, Mode=OneWay}" />
+                    </TextBlock>
+                    <ListView ItemsSource="{Binding HostEntries}" SelectedItem="{Binding SelectedHost}" SelectionMode="Single" BorderThickness="0">
+                        <ListView.InputBindings>
+                            <KeyBinding Key="Delete" Command="{Binding DeleteHostCommand}" />
+                        </ListView.InputBindings>
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="On" Width="40">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate><CheckBox IsChecked="{Binding Enabled}" /></DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Name(s)" Width="330" DisplayMemberBinding="{Binding Hosts}" />
+                                <GridViewColumn Header="Goes to" Width="140" DisplayMemberBinding="{Binding Address}" />
+                                <GridViewColumn Header="Kind" Width="90" DisplayMemberBinding="{Binding Kind}" />
+                                <GridViewColumn Header="Comment" Width="260" DisplayMemberBinding="{Binding Comment}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

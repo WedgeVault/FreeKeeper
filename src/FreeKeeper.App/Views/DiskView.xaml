@@ -1,0 +1,169 @@
+<UserControl x:Class="FreeKeeper.App.Views.DiskView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:FreeKeeper.App.Services"
+             xmlns:ctl="clr-namespace:FreeKeeper.App.Controls">
+    <UserControl.Resources>
+        <!-- A light percentage bar (plain borders, so dozens of rows cost nothing). -->
+        <DataTemplate x:Key="PercentCell">
+            <StackPanel Orientation="Horizontal">
+                <Border Width="62" Height="11" Background="{DynamicResource R.DriveTrack}" BorderBrush="{DynamicResource R.DriveBorder}" BorderThickness="1" VerticalAlignment="Center">
+                    <Border HorizontalAlignment="Left" Width="{Binding BarWidth}" Background="{DynamicResource R.Drive}" />
+                </Border>
+                <TextBlock Text="{Binding PercentText}" Margin="6,0,0,0" Foreground="{DynamicResource T.Dim}" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="NameCell">
+            <StackPanel Orientation="Horizontal">
+                <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,6,0" />
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="SizeCell">
+            <TextBlock Text="{Binding SizeText}" TextAlignment="Right" Width="68" />
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="18,14,18,8">
+            <TextBlock Text="{Binding Title}" Style="{DynamicResource PageTitle}" />
+            <TextBlock Text="{Binding Subtitle}" Style="{DynamicResource PageSubtitle}" />
+            <DockPanel Margin="0,10,0,0">
+                <ComboBox ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive}" Width="330" IsEnabled="{Binding IsScanning, Converter={StaticResource Not}}" />
+                <Button Content="{Binding AnalyzeText}" Command="{Binding AnalyzeCommand}" Style="{DynamicResource BigButton}" MinWidth="96" Margin="8,0,0,0" />
+                <Button Content="Choose folder…" Command="{Binding ChooseFolderCommand}" Margin="8,0,0,0" />
+                <Button Content="Wipe free space…" Command="{Binding WipeCommand}" Margin="8,0,0,0" ToolTip="Drive Wiper: make deleted files unrecoverable (TRIM on SSDs)" />
+                <ProgressBar Value="{Binding Progress, Mode=OneWay}" IsIndeterminate="{Binding Indeterminate}" Height="18" Margin="14,0,0,0"
+                             Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}" />
+            </DockPanel>
+            <TextBlock Text="{Binding ProgressText}" Foreground="{DynamicResource T.Dim}" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
+        </StackPanel>
+
+        <TabControl Margin="10,0,10,10">
+            <TabItem Header="Folders">
+                <DockPanel>
+                    <!-- Breadcrumb -->
+                    <DockPanel DockPanel.Dock="Top" Margin="4,4,4,6">
+                        <Button DockPanel.Dock="Left" Content="⬆ Up" Command="{Binding UpCommand}" Padding="10,1" Margin="0,0,8,0" />
+                        <ItemsControl ItemsSource="{Binding Crumbs}" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{DynamicResource LinkButton}" Content="{Binding Name}"
+                                                Command="{Binding DataContext.OpenNodeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" />
+                                        <TextBlock Text="  ›  " Foreground="{DynamicResource T.Dim}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DockPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="200" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="410" MinWidth="260" />
+                        </Grid.ColumnDefinitions>
+                        <Border BorderBrush="{DynamicResource T.Line}" BorderThickness="1">
+                            <ctl:Treemap ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" OpenCommand="{Binding OpenNodeCommand}" />
+                        </Border>
+                        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" />
+                        <ListView Grid.Column="2" ItemsSource="{Binding ItemsView}" SelectedItem="{Binding Selected}" SelectionMode="Single"
+                                  svc:GridSort.Enabled="True" MouseDoubleClick="OnListDoubleClick"
+                                  VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                            <ListView.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding OpenSelectedCommand}" />
+                                <KeyBinding Key="Back" Command="{Binding UpCommand}" />
+                                <KeyBinding Key="Delete" Command="{Binding RecycleCommand}" />
+                            </ListView.InputBindings>
+                            <ListView.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Open" Command="{Binding OpenSelectedCommand}" FontWeight="SemiBold" />
+                                    <MenuItem Header="Show in Explorer" Command="{Binding ExplorerCommand}" />
+                                    <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
+                                    <Separator />
+                                    <MenuItem Header="Send to Recycle Bin…" Command="{Binding RecycleCommand}" />
+                                </ContextMenu>
+                            </ListView.ContextMenu>
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="Name" Width="170" CellTemplate="{StaticResource NameCell}" svc:GridSort.Property="Name" />
+                                    <GridViewColumn Header="Size" Width="82" CellTemplate="{StaticResource SizeCell}" svc:GridSort.Property="Size" svc:GridSort.DescendingFirst="True" />
+                                    <GridViewColumn Header="Share" Width="118" CellTemplate="{StaticResource PercentCell}" svc:GridSort.Property="Size" svc:GridSort.DescendingFirst="True" />
+                                    <GridViewColumn Header="Files" Width="70" svc:GridSort.Property="Files" svc:GridSort.DescendingFirst="True">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate><TextBlock Text="{Binding FilesText}" TextAlignment="Right" Width="54" /></DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Modified" Width="110" DisplayMemberBinding="{Binding ModifiedText}" svc:GridSort.Property="Modified" svc:GridSort.DescendingFirst="True" />
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="File types">
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="330" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ListView ItemsSource="{Binding Categories}" svc:GridSort.Enabled="True">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Kind of file" Width="120" DisplayMemberBinding="{Binding Name}" svc:GridSort.Property="Name" />
+                                <GridViewColumn Header="Size" Width="76" CellTemplate="{StaticResource SizeCell}" svc:GridSort.Property="Size" svc:GridSort.DescendingFirst="True" />
+                                <GridViewColumn Header="Share" Width="118" CellTemplate="{StaticResource PercentCell}" svc:GridSort.Property="Size" svc:GridSort.DescendingFirst="True" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                    <ListView Grid.Column="2" ItemsSource="{Binding Types}" svc:GridSort.Enabled="True"
+                              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Extension" Width="100" DisplayMemberBinding="{Binding Name}" svc:GridSort.Property="Name" />
+                                <GridViewColumn Header="Kind" Width="120" DisplayMemberBinding="{Binding Category}" svc:GridSort.Property="Category" />
+                                <GridViewColumn Header="Files" Width="80" svc:GridSort.Property="Count" svc:GridSort.DescendingFirst="True">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding CountText}" TextAlignment="Right" Width="64" /></DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Size" Width="82" CellTemplate="{StaticResource SizeCell}" svc:GridSort.Property="Size" svc:GridSort.DescendingFirst="True" />
+                                <GridViewColumn Header="Share" Width="118" CellTemplate="{StaticResource PercentCell}" svc:GridSort.Property="Size" svc:GridSort.DescendingFirst="True" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Largest files">
+                <ListView ItemsSource="{Binding Largest}" SelectedItem="{Binding SelectedLarge}" SelectionMode="Single" svc:GridSort.Enabled="True" Margin="0,6,0,0"
+                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                    <ListView.InputBindings>
+                        <KeyBinding Key="Delete" Command="{Binding LargeRecycleCommand}" />
+                    </ListView.InputBindings>
+                    <ListView.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Show in Explorer" Command="{Binding LargeExplorerCommand}" FontWeight="SemiBold" />
+                            <Separator />
+                            <MenuItem Header="Send to Recycle Bin…" Command="{Binding LargeRecycleCommand}" />
+                        </ContextMenu>
+                    </ListView.ContextMenu>
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Name" Width="260" CellTemplate="{StaticResource NameCell}" svc:GridSort.Property="Name" />
+                            <GridViewColumn Header="Size" Width="82" CellTemplate="{StaticResource SizeCell}" svc:GridSort.Property="Size" svc:GridSort.DescendingFirst="True" />
+                            <GridViewColumn Header="Modified" Width="120" DisplayMemberBinding="{Binding ModifiedText}" svc:GridSort.Property="Modified" svc:GridSort.DescendingFirst="True" />
+                            <GridViewColumn Header="Folder" Width="460" DisplayMemberBinding="{Binding Folder}" svc:GridSort.Property="Folder" />
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

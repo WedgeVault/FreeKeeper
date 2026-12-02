@@ -1,0 +1,93 @@
+<UserControl x:Class="FreeKeeper.App.Views.ServicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:FreeKeeper.App.Services">
+    <UserControl.Resources>
+        <ContextMenu x:Key="StartTypeMenu">
+            <MenuItem Header="Automatic" Command="{Binding StartTypeCommand}" CommandParameter="Automatic" />
+            <MenuItem Header="Automatic (delayed start)" Command="{Binding StartTypeCommand}" CommandParameter="AutomaticDelayed" />
+            <MenuItem Header="Manual" Command="{Binding StartTypeCommand}" CommandParameter="Manual" />
+            <MenuItem Header="Disabled" Command="{Binding StartTypeCommand}" CommandParameter="Disabled" />
+        </ContextMenu>
+    </UserControl.Resources>
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="18,14,18,10">
+            <TextBlock Text="{Binding Title}" Style="{DynamicResource PageTitle}" />
+            <TextBlock Text="{Binding Subtitle}" Style="{DynamicResource PageSubtitle}" />
+        </StackPanel>
+
+        <Border DockPanel.Dock="Top" Style="{DynamicResource CommandBar}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <CheckBox Content="Hide Microsoft services" IsChecked="{Binding HideMicrosoft}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <ComboBox ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" Width="130" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox Style="{DynamicResource SearchBox}" Tag="Search services" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Start" Command="{Binding StartCommand}" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Stop" Command="{Binding StopCommand}" FontWeight="SemiBold" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Restart" Command="{Binding RestartCommand}" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Startup type ▾" Click="OnStartTypeClick"
+                            ContextMenu="{StaticResource StartTypeMenu}" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Refresh" Command="{Binding RefreshCommand}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Details of the selected service -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource T.Panel}" BorderBrush="{DynamicResource T.Line}" BorderThickness="0,1,0,0" Padding="14,8"
+                MinHeight="72">
+            <StackPanel DataContext="{Binding Selected}">
+                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" Foreground="{DynamicResource R.Heading}" />
+                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="{DynamicResource T.Text}" Margin="0,2,0,0" MaxHeight="34" TextTrimming="CharacterEllipsis" />
+                <TextBlock Margin="0,3,0,0" TextTrimming="CharacterEllipsis">
+                    <Run Text="{Binding AdviceLevel, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource R.Link}" />
+                    <Run Text="{Binding AdviceText, Mode=OneWay}" Foreground="{DynamicResource T.Dim}" />
+                </TextBlock>
+                <TextBlock Text="{Binding Binary}" Foreground="{DynamicResource T.Dim}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+            </StackPanel>
+        </Border>
+
+        <ListView ItemsSource="{Binding View}" SelectedItem="{Binding Selected}" SelectionMode="Single"
+                  BorderThickness="0" svc:GridSort.Enabled="True"
+                  VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+            <ListView.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Start" Command="{Binding StartCommand}" />
+                    <MenuItem Header="Stop" Command="{Binding StopCommand}" FontWeight="SemiBold" />
+                    <MenuItem Header="Restart" Command="{Binding RestartCommand}" />
+                    <Separator />
+                    <MenuItem Header="Startup type">
+                        <MenuItem Header="Automatic" Command="{Binding StartTypeCommand}" CommandParameter="Automatic" />
+                        <MenuItem Header="Automatic (delayed start)" Command="{Binding StartTypeCommand}" CommandParameter="AutomaticDelayed" />
+                        <MenuItem Header="Manual" Command="{Binding StartTypeCommand}" CommandParameter="Manual" />
+                        <MenuItem Header="Disabled" Command="{Binding StartTypeCommand}" CommandParameter="Disabled" />
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="Open file location" Command="{Binding OpenLocationCommand}" />
+                    <MenuItem Header="Copy service name" Command="{Binding CopyNameCommand}" />
+                </ContextMenu>
+            </ListView.ContextMenu>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsRunning}" Value="False">
+                            <Setter Property="Opacity" Value="0.72" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Name" Width="250" DisplayMemberBinding="{Binding DisplayName}" svc:GridSort.Property="DisplayName" />
+                    <GridViewColumn Header="Status" Width="72" DisplayMemberBinding="{Binding State}" svc:GridSort.Property="State" />
+                    <GridViewColumn Header="Startup type" Width="150" DisplayMemberBinding="{Binding StartText}" svc:GridSort.Property="StartOrder" />
+                    <GridViewColumn Header="Advice" Width="104" DisplayMemberBinding="{Binding AdviceLevel}" svc:GridSort.Property="AdviceOrder" />
+                    <GridViewColumn Header="Publisher" Width="170" DisplayMemberBinding="{Binding Company}" svc:GridSort.Property="Company" />
+                    <GridViewColumn Header="Service name" Width="150" DisplayMemberBinding="{Binding Name}" svc:GridSort.Property="Name" />
+                    <GridViewColumn Header="Description" Width="380" DisplayMemberBinding="{Binding Description}" />
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</UserControl>

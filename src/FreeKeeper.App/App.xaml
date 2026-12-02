@@ -1,0 +1,17 @@
+<Application x:Class="FreeKeeper.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- [0] control templates: Aero (default theme) or ThemedControls.xaml — swapped by ThemeManager -->
+                <ResourceDictionary Source="Theme/AeroControls.xaml" />
+                <!-- [1] tokens + roles, generated from FreeKeeper.Core/Themes/themes.json at runtime -->
+                <ResourceDictionary />
+                <!-- [2] role styles shared by every theme -->
+                <ResourceDictionary Source="Theme/FreeKeeper.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

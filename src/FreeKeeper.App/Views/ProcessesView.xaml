@@ -1,0 +1,102 @@
+<UserControl x:Class="FreeKeeper.App.Views.ProcessesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:FreeKeeper.App.Services">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="18,14,18,10">
+            <TextBlock Text="{Binding Title}" Style="{DynamicResource PageTitle}" />
+            <TextBlock Text="{Binding Subtitle}" Style="{DynamicResource PageSubtitle}" />
+        </StackPanel>
+
+        <Border DockPanel.Dock="Top" Style="{DynamicResource CommandBar}">
+            <DockPanel>
+                <TextBox DockPanel.Dock="Right" Style="{DynamicResource SearchBox}" Tag="Search processes"
+                         Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{DynamicResource CommandBarButton}" Content="End process" Command="{Binding EndCommand}" FontWeight="SemiBold" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="End tree" Command="{Binding EndTreeCommand}" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Suspend" Command="{Binding SuspendCommand}" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Resume" Command="{Binding ResumeCommand}" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Block running" Command="{Binding BlockLaunchCommand}" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Block internet" Command="{Binding BlockNetCommand}" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Restart Explorer" Command="{Binding RestartExplorerCommand}"
+                            ToolTip="Fixes a frozen taskbar or Start menu" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource T.Panel}" BorderBrush="{DynamicResource T.Line}" BorderThickness="0,1,0,0" Padding="12,5">
+            <TextBlock Text="{Binding Footer}" Style="{DynamicResource Readout}" />
+        </Border>
+
+        <ListView x:Name="List" ItemsSource="{Binding View}" SelectedItem="{Binding Selected}" SelectionMode="Single"
+                  BorderThickness="0" svc:GridSort.Enabled="True">
+            <ListView.InputBindings>
+                <KeyBinding Key="Delete" Command="{Binding EndCommand}" />
+            </ListView.InputBindings>
+            <ListView.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="End process" Command="{Binding EndCommand}" FontWeight="SemiBold" />
+                    <MenuItem Header="End process tree" Command="{Binding EndTreeCommand}" />
+                    <Separator />
+                    <MenuItem Header="Suspend" Command="{Binding SuspendCommand}" />
+                    <MenuItem Header="Resume" Command="{Binding ResumeCommand}" />
+                    <MenuItem Header="Set priority">
+                        <MenuItem Header="Realtime" Command="{Binding PriorityCommand}" CommandParameter="Realtime" />
+                        <MenuItem Header="High" Command="{Binding PriorityCommand}" CommandParameter="High" />
+                        <MenuItem Header="Above normal" Command="{Binding PriorityCommand}" CommandParameter="AboveNormal" />
+                        <MenuItem Header="Normal" Command="{Binding PriorityCommand}" CommandParameter="Normal" />
+                        <MenuItem Header="Below normal" Command="{Binding PriorityCommand}" CommandParameter="BelowNormal" />
+                        <MenuItem Header="Low" Command="{Binding PriorityCommand}" CommandParameter="Idle" />
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="Block from running…" Command="{Binding BlockLaunchCommand}" />
+                    <MenuItem Header="Block internet access…" Command="{Binding BlockNetCommand}" />
+                    <Separator />
+                    <MenuItem Header="Open file location" Command="{Binding OpenLocationCommand}" />
+                    <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
+                    <MenuItem Header="Search online" Command="{Binding SearchOnlineCommand}" />
+                    <MenuItem Header="Properties" Command="{Binding PropertiesCommand}" />
+                </ContextMenu>
+            </ListView.ContextMenu>
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Name" Width="200" svc:GridSort.Property="Name">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="PID" Width="60" svc:GridSort.Property="Pid">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate><TextBlock Text="{Binding Pid}" TextAlignment="Right" Width="44" /></DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="CPU" Width="55" svc:GridSort.Property="Cpu" svc:GridSort.DescendingFirst="True">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate><TextBlock Text="{Binding CpuText}" TextAlignment="Right" Width="38" /></DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Memory" Width="95" svc:GridSort.Property="Memory" svc:GridSort.DescendingFirst="True">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate><TextBlock Text="{Binding MemoryText}" TextAlignment="Right" Width="78" /></DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Disk" Width="75" svc:GridSort.Property="Disk" svc:GridSort.DescendingFirst="True">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate><TextBlock Text="{Binding DiskText}" TextAlignment="Right" Width="58" /></DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Status" Width="72" DisplayMemberBinding="{Binding State}" svc:GridSort.Property="State" />
+                    <GridViewColumn Header="Description" Width="220" DisplayMemberBinding="{Binding Description}" svc:GridSort.Property="Description" />
+                    <GridViewColumn Header="Publisher" Width="160" DisplayMemberBinding="{Binding Company}" svc:GridSort.Property="Company" />
+                    <GridViewColumn Header="Path" Width="320" DisplayMemberBinding="{Binding Path}" svc:GridSort.Property="Path" />
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</UserControl>

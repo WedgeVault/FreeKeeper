@@ -1,0 +1,125 @@
+<UserControl x:Class="FreeKeeper.App.Views.UpdatesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:FreeKeeper.App.Services"
+             xmlns:theme="clr-namespace:FreeKeeper.App.Theme">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="18,14,18,10">
+            <TextBlock Text="{Binding Title}" Style="{DynamicResource PageTitle}" />
+            <TextBlock Text="{Binding Subtitle}" Style="{DynamicResource PageSubtitle}" />
+        </StackPanel>
+
+        <!-- Headline strip, CCleaner style: big orb + one line of news -->
+        <Border DockPanel.Dock="Top" Style="{DynamicResource Panel}" Margin="18,0,18,10">
+            <DockPanel>
+                <Image Source="{x:Static theme:Icons.Updates}" Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Top" />
+                <Button DockPanel.Dock="Right" Content="Check for updates" Command="{Binding CheckCommand}" Style="{DynamicResource BigButton}"
+                        VerticalAlignment="Center" MinWidth="150" />
+                <Button DockPanel.Dock="Right" Content="Get App Installer…" Command="{Binding GetWingetCommand}" VerticalAlignment="Center" Margin="0,0,10,0"
+                        Visibility="{Binding WingetMissing, Converter={StaticResource BoolToVis}}" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Headline}" Style="{DynamicResource SectionTitle}" Margin="0" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource T.Dim}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Top" Style="{DynamicResource CommandBar}">
+            <DockPanel>
+                <CheckBox DockPanel.Dock="Right" Content="Show ignored" IsChecked="{Binding ShowIgnored}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Update ticked" Command="{Binding UpdateSelectedCommand}" FontWeight="SemiBold" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Update all" Command="{Binding UpdateAllCommand}" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Stop" Command="{Binding CancelCommand}" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Tick all" Command="{Binding TickAllCommand}" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Untick all" Command="{Binding TickNoneCommand}" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Ignore" Command="{Binding IgnoreCommand}"
+                            ToolTip="Stop offering updates for this program" />
+                    <Button Style="{DynamicResource CommandBarButton}" Content="Un-ignore" Command="{Binding UnignoreCommand}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Live winget output while updating -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource T.Panel}" BorderBrush="{DynamicResource T.Line}" BorderThickness="0,1,0,0" Padding="14,8"
+                Visibility="{Binding Updating, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <ProgressBar Height="16" Value="{Binding Progress, Mode=OneWay}" />
+                <TextBlock Text="{Binding Live}" Foreground="{DynamicResource T.Dim}" FontFamily="Consolas" Margin="0,5,0,0" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </Border>
+
+        <Grid>
+            <ListView ItemsSource="{Binding View}" SelectedItem="{Binding Selected}" SelectionMode="Single"
+                      BorderThickness="0" svc:GridSort.Enabled="True">
+                <ListView.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Update ticked" Command="{Binding UpdateSelectedCommand}" FontWeight="SemiBold" />
+                        <Separator />
+                        <MenuItem Header="Ignore this program" Command="{Binding IgnoreCommand}" />
+                        <MenuItem Header="Stop ignoring it" Command="{Binding UnignoreCommand}" />
+                        <MenuItem Header="Copy package Id" Command="{Binding CopyIdCommand}" />
+                    </ContextMenu>
+                </ListView.ContextMenu>
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsIgnored}" Value="True">
+                                <Setter Property="Opacity" Value="0.6" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Program" Width="300" svc:GridSort.Property="Name">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,6,0" />
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Installed" Width="115" DisplayMemberBinding="{Binding Version}" />
+                        <GridViewColumn Header="Available" Width="125" svc:GridSort.Property="Available">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Available}" FontWeight="SemiBold" Foreground="{DynamicResource R.Link}" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Status" Width="190" svc:GridSort.Property="StatusText">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock x:Name="St" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}" />
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Done}" Value="True">
+                                            <Setter TargetName="St" Property="FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Failed}" Value="True">
+                                            <Setter TargetName="St" Property="Foreground" Value="{DynamicResource T.DangerText}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Package Id" Width="210" DisplayMemberBinding="{Binding Id}" svc:GridSort.Property="Id" />
+                        <GridViewColumn Header="Source" Width="60" DisplayMemberBinding="{Binding Source}" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+            <TextBlock Text="Nothing listed yet." Foreground="{DynamicResource T.Dim}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasItems}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+    </DockPanel>
+</UserControl>
